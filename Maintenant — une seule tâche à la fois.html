@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maintenant — une seule tâche à la fois</title>
+<meta name="claude:search" content="Application de productivité qui choisit pour vous la prochaine tâche à faire parmi votre liste, avec un minuteur de concentration. Ajoutez vos tâches avec leur durée et leur importance, puis suivez une seule tâche à la fois. Style minimaliste, proche d’un to-do list avec Pomodoro.">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1c1b19;--mute:#76716a;--line:#e5e1d8;--acc:#2f6f4f;--accink:#fff;--warn:#b4461f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#f1eee8;--mute:#9b958b;--line:#33312c;--acc:#6fcf9b;--accink:#0f1f16;--warn:#ef8a62}}
+:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#f1eee8;--mute:#9b958b;--line:#33312c;--acc:#6fcf9b;--accink:#0f1f16;--warn:#ef8a62}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.now{font-size:1.4rem;font-weight:650;margin:0 0 4px;word-break:break-word}
+.meta{color:var(--mute);font-size:.9rem;margin-bottom:14px}
+.timer{font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:6px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;cursor:pointer;min-height:44px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.g{border:none;background:none;color:var(--mute);padding:8px}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:44px}
+.form{display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:none}
+li span.t{flex:1;word-break:break-word}
+li small{color:var(--mute)}
+.hi{color:var(--warn);font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:8px 0}
+.stat{color:var(--mute);text-align:center;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Maintenant</h1>
+<p class="sub">Une seule tâche à la fois. L’appli choisit, vous faites.</p>
+
+<section class="card" id="now"></section>
+
+<section class="card">
+<div class="label">Ajouter une tâche</div>
+<div class="form">
+<input id="name" placeholder="Ex. : répondre à l’email du client" maxlength="120" autocomplete="off">
+<div class="two">
+<select id="dur"><option value="5">Rapide · 5 min</option><option value="25" selected>Moyen · 25 min</option><option value="50">Long · 50 min</option></select>
+<select id="imp"><option value="1">Normale</option><option value="2">Importante</option></select>
+</div>
+<button class="p" id="add">Ajouter</button>
+</div>
+</section>
+
+<section class="card">
+<div class="label">Ensuite</div>
+<ul id="list"></ul>
+</section>
+<div class="stat" id="stat"></div>
+</main>
+
+<script>
+(function(){
+var KEY="maintenant-v1";
+var S={tasks:[],done:0,day:today()};
+var tick=null,end=0;
+function today(){return new Date().toISOString().slice(0,10)}
+try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&d.tasks){S=d;if(S.day!==today()){S.day=today();S.done=0}}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function sorted(){return S.tasks.slice().sort(function(a,b){return b.imp-a.imp||a.dur-b.dur||a.id-b.id})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function stop(){if(tick){clearInterval(tick);tick=null}end=0}
+function finish(id){stop();S.tasks=S.tasks.filter(function(t){return t.id!==id});S.done++;save();render()}
+function render(){
+var now=document.getElementById("now");now.textContent="";
+var q=sorted(),cur=q[0];
+now.appendChild(el("div","label","À faire maintenant"));
+if(!cur){now.appendChild(el("div","empty","Rien en attente. Ajoutez une tâche ci-dessous."))}
+else{
+now.appendChild(el("p","now",cur.name));
+now.appendChild(el("div","meta",cur.dur+" min · "+(cur.imp===2?"importante":"normale")));
+var tm=el("div","timer",fmt(end?Math.round((end-Date.now())/1000):cur.dur*60));tm.id="tm";now.appendChild(tm);
+var r=el("div","row");
+var go=el("button","p",end?"Pause":"Démarrer");
+go.onclick=function(){if(end){stop();render()}else{end=Date.now()+cur.dur*60000;tick=setInterval(function(){var s=Math.round((end-Date.now())/1000);document.getElementById("tm").textContent=fmt(s);if(s<=0){stop();render();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},500);render()}};
+var ok=el("button",null,"C’est fait ✓");ok.onclick=function(){finish(cur.id)};
+var sk=el("button","g","Passer");sk.onclick=function(){stop();var t=S.tasks.find(function(x){return x.id===cur.id});if(t){t.id=Date.now();t.imp=Math.max(1,t.imp-0)}S.tasks.push(S.tasks.splice(S.tasks.indexOf(t),1)[0]);t.dur=t.dur;t.skip=true;save();render()};
+r.appendChild(go);r.appendChild(ok);if(q.length>1)r.appendChild(sk);now.appendChild(r)}
+var ul=document.getElementById("list");ul.textContent="";
+var rest=q.slice(1);
+if(!rest.length)ul.appendChild(el("li","empty","Liste vide."));
+rest.forEach(function(t){var li=el("li");var s=el("span","t",t.name);li.appendChild(s);li.appendChild(el("small",t.imp===2?"hi":"",t.dur+" min"));var x=el("button","g","✕");x.setAttribute("aria-label","Supprimer");x.onclick=function(){S.tasks=S.tasks.filter(function(y){return y.id!==t.id});save();render()};li.appendChild(x);ul.appendChild(li)});
+document.getElementById("stat").textContent=S.done?("Terminées aujourd’hui : "+S.done):"";
+}
+document.getElementById("add").onclick=function(){
+var n=document.getElementById("name"),v=n.value.trim();if(!v)return;
+var wasEmpty=!S.tasks.length;
+S.tasks.push({id:Date.now(),name:v,dur:+document.getElementById("dur").value,imp:+document.getElementById("imp").value});
+n.value="";save();render();n.focus()};
+document.getElementById("name").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("add").click()});
+render();
+})();
+</script>
+</body>
+</html>
