@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123d2c"><meta name="description" content="Prioréa vous aide à choisir votre prochaine tâche et à avancer une étape à la fois.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png" type="image/svg+xml">
 <title>Prioréa — une seule priorité à la fois</title>
 <style>
 :root{color-scheme:light;--bg:#f5f6f1;--surface:#fff;--ink:#17251d;--muted:#68766d;--line:#e2e8df;--green:#174b35;--green2:#236747;--gold:#d7ad55;--soft:#edf3ed;--danger:#a84236;--shadow:0 12px 34px #173b2510}
@@ -11,7 +11,7 @@
 @media(max-width:480px){.shell{padding:15px 13px 40px}.card{padding:17px;border-radius:19px}.addrow{grid-template-columns:1fr}.addrow button{width:100%}.top{margin-bottom:18px}}
 </style></head>
 <body><main class="shell">
-<header class="top"><div class="brand"><img class="logo" src="icon.svg" alt=""><div><div class="brandname">Prioréa</div><div class="tag" data-i18n="tag">Une seule priorité à la fois</div></div></div><div class="tools"><button class="langbtn" id="lang" aria-label="Change language">EN</button></div></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""><div><div class="brandname">Prioréa</div><div class="tag" data-i18n="tag">Une seule priorité à la fois</div></div></div><div class="tools"><button class="langbtn" id="lang" aria-label="Change language">EN</button></div></header>
 <section class="hero"><div class="eyebrow" data-i18n="eyebrow">Fais de la place à l'essentiel</div><h1 data-i18n="headline">Avance. Une tâche à la fois.</h1><p data-i18n="intro">Prioréa choisit ta prochaine tâche. Tu n'as plus qu'à commencer.</p></section>
 <section class="card current" aria-live="polite"><div class="sectionlabel" data-i18n="now">À faire maintenant</div><div id="currentContent"></div></section>
 <section class="card"><div class="sectionlabel" data-i18n="addTask">Ajouter une tâche</div><form id="taskForm"><div class="addrow"><div class="field"><label for="taskName" data-i18n="taskName">Que veux-tu accomplir ?</label><input id="taskName" maxlength="120" required autocomplete="off" placeholder="Ex. : Réviser mon cours"></div><button class="btn primary" type="submit" data-i18n="add">Ajouter +</button></div><div class="formgrid"><div class="field"><label for="duration" data-i18n="duration">Durée</label><select id="duration"><option value="5" data-i18n="quick">Rapide · 5 min</option><option value="25" selected data-i18n="medium">Moyen · 25 min</option><option value="50" data-i18n="long">Long · 50 min</option></select></div><div class="field"><label for="importance" data-i18n="importance">Importance</label><select id="importance"><option value="1" data-i18n="normal">Normale</option><option value="2" data-i18n="important">Importante</option></select></div></div></form></section>
